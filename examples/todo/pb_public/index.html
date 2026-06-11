@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Todo</title>
+<style>
+  :root { color-scheme: light dark; }
+  body {
+    font-family: -apple-system, system-ui, sans-serif;
+    max-width: 34rem;
+    margin: 3rem auto;
+    padding: 0 1rem;
+  }
+  h1 { font-size: 1.4rem; }
+  form { display: flex; gap: 0.5rem; margin: 1rem 0; }
+  input[type="text"] {
+    flex: 1;
+    font-size: 1rem;
+    padding: 0.5rem 0.7rem;
+    border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+    border-radius: 0.5rem;
+    background: transparent;
+  }
+  button { font-size: 1rem; padding: 0.5rem 1rem; border-radius: 0.5rem; }
+  ul { list-style: none; padding: 0; }
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.45rem 0.2rem;
+    border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+  }
+  li span { flex: 1; }
+  li.done span { text-decoration: line-through; opacity: 0.5; }
+  li .delete {
+    border: none;
+    background: none;
+    cursor: pointer;
+    opacity: 0.4;
+    font-size: 1rem;
+    padding: 0.2rem 0.4rem;
+  }
+  li .delete:hover { opacity: 1; }
+  footer { margin-top: 2rem; font-size: 0.85rem; opacity: 0.6; }
+</style>
+</head>
+<body>
+<h1>Todo</h1>
+<form id="add-form">
+  <input id="add-text" type="text" placeholder="What needs doing?" autofocus>
+  <button type="submit">Add</button>
+</form>
+<ul id="list"></ul>
+<footer>
+  Powered by <a href="https://pocketbase.io" target="_blank">PocketBase</a>,
+  wrapped by Orbital. Same code runs on desktop and in the cloud — all URLs
+  here are relative.
+</footer>
+<script>
+const api = "/api/collections/todos/records";
+
+async function refresh() {
+  const res = await fetch(`${api}?perPage=200&sort=-created`);
+  const { items } = await res.json();
+  const list = document.getElementById("list");
+  list.replaceChildren(...items.map((item) => {
+    const li = document.createElement("li");
+    li.classList.toggle("done", item.done);
+
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.checked = item.done;
+    checkbox.addEventListener("change", async () => {
+      await fetch(`${api}/${item.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ done: checkbox.checked }),
+      });
+      refresh();
+    });
+
+    const span = document.createElement("span");
+    span.textContent = item.text;
+
+    const del = document.createElement("button");
+    del.className = "delete";
+    del.textContent = "✕";
+    del.title = "Delete";
+    del.addEventListener("click", async () => {
+      await fetch(`${api}/${item.id}`, { method: "DELETE" });
+      refresh();
+    });
+
+    li.append(checkbox, span, del);
+    return li;
+  }));
+}
+
+document.getElementById("add-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const input = document.getElementById("add-text");
+  const text = input.value.trim();
+  if (!text) return;
+  await fetch(api, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text, done: false }),
+  });
+  input.value = "";
+  refresh();
+});
+
+refresh();
+</script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleName</key>
+	<string>Todo</string>
+	<key>CFBundleDisplayName</key>
+	<string>Todo</string>
+	<key>CFBundleIdentifier</key>
+	<string>local.orbital.todo</string>
+	<key>CFBundleExecutable</key>
+	<string>Orbital</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleShortVersionString</key>
+	<string>0.1.0</string>
+	<key>CFBundleVersion</key>
+	<string>1</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>13.0</string>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+	<key>CFBundleIconFile</key>
+	<string>AppIcon</string>
+	<key>OrbitalPort</key>
+	<integer>47731</integer>
+	<key>OrbitalExecutable</key>
+	<string>pocketbase</string>
+	<key>OrbitalExecutableArguments</key>
+	<array>
+		<string>serve</string>
+		<string>--http</string>
+		<string>127.0.0.1:${PORT}</string>
+		<string>--dir</string>
+		<string>${APPLICATION_SUPPORT}/pb_data</string>
+		<string>--publicDir</string>
+		<string>${APPLICATION_RESOURCES}/pb_public</string>
+		<string>--migrationsDir</string>
+		<string>${APPLICATION_SUPPORT}/pb_migrations</string>
+	</array>
+	<key>OrbitalHealthPath</key>
+	<string>/api/health</string>
+	<key>OrbitalOpenPath</key>
+	<string>/</string>
+	<key>OrbitalSeedFromApplicationResources</key>
+	<array>
+		<string>pb_migrations</string>
+	</array>
+</dict>
+</plist>
